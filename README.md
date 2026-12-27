@@ -1,13 +1,30 @@
 # Smart parking with Arduino and MATLAB
 
-MATLAB reads vehicle events from an Arduino over a serial connection. The script records entry and exit times and calculates a parking fee.
+The MATLAB script listens for vehicle events, keeps a queue of open parking records and calculates a charge when a vehicle leaves.
 
-[Open the project report](smart%20parking%20slot%20system%20.pdf) · PDF
+[Read the MATLAB script](feescoll.m.txt) · [Open the project report](smart%20parking%20slot%20system%20.pdf) · PDF
 
-## Explore the MATLAB script
+## Follow a vehicle through the system
 
-1. Save [feescoll.m.txt](feescoll.m.txt) as `feescoll.m` locally.
-2. Change `COM6` to the Arduino port. The script expects `Entry` and `Exit` messages at 9600 baud with LF line endings.
-3. Supply `image1.jpg` or update the image path before testing an entry event.
+| Event | What the script does |
+| --- | --- |
+| `Entry` | Assigns an ID, records the current time and loads a local image. |
+| Image processing | Converts the image to grayscale, applies adaptive binarization and Canny edge detection, then overlays boundaries. |
+| `Exit` | Selects the oldest open record and prompts for the duration in hours. |
+| Fee calculation | Multiplies the entered hours by ₹20 and looks for a matching QR image. |
 
-The Arduino sketch and sample image are absent as standalone files. The report describes the broader parking and payment system.
+The image comes from a file. The script matches exits in arrival order without identifying a vehicle from the image.
+
+## Run requirements
+
+1. Save `feescoll.m.txt` as `feescoll.m` in MATLAB with the Image Processing Toolbox available.
+2. Replace `COM6` with the Arduino port. Send LF-terminated `Entry` and `Exit` messages at 9600 baud.
+3. Provide `image1.jpg` and the required QR images in the working directory. The Arduino sketch and image assets are absent from the repository.
+
+## Example and limitation
+
+Two hours cost ₹40, so the script looks for `QrCode40.png`. It chooses the smallest available denomination at or above the fee. A ₹70 charge therefore selects ₹80. The largest configured denomination is ₹100. Review this behaviour before using the example for payments.
+
+---
+
+[Explore my other projects](https://github.com/vaishnavikm12/vaishnavikm12#readme)
